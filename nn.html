@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Marks Entry System</title>
+    
+    <!-- Embedded CSS -->
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h2, h3 {
+            color: #333;
+            text-align: center;
+        }
+
+        form label {
+            display: block;
+            margin-top: 0.5rem;
+            color: #555;
+        }
+
+        form input {
+            width: 100%;
+            padding: 0.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box; /* Ensures padding doesn't affect width */
+        }
+
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        #signOutButton {
+            background-color: #dc3545;
+        }
+
+        #signOutButton:hover {
+            background-color: #a71d2a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sign-in Page -->
+        <div id="signInPage">
+            <h2>Sign In</h2>
+            <form id="signInForm">
+                <label for="name">Name:</label>
+                <input type="text" id="name" required>
+                <label for="rollNumber">Roll Number:</label>
+                <input type="text" id="rollNumber" required>
+                <button type="submit">Sign In</button>
+            </form>
+        </div>
+
+        <!-- Marks Entry Page -->
+        <div id="marksPage" style="display: none;">
+            <h2>Welcome, <span id="studentName"></span></h2>
+            <h3>Enter Marks (out of 100)</h3>
+            <form id="marksForm">
+                <label for="tamil">Tamil:</label>
+                <input type="number" id="tamil" min="0" max="100" required>
+                <label for="english">English:</label>
+                <input type="number" id="english" min="0" max="100" required>
+                <label for="maths">Maths:</label>
+                <input type="number" id="maths" min="0" max="100" required>
+                <label for="physics">Physics:</label>
+                <input type="number" id="physics" min="0" max="100" required>
+                <label for="chemistry">Chemistry:</label>
+                <input type="number" id="chemistry" min="0" max="100" required>
+                <label for="computer">Computer:</label>
+                <input type="number" id="computer" min="0" max="100" required>
+                <button type="submit">Submit Marks</button>
+            </form>
+            <button id="signOutButton">Sign Out</button>
+        </div>
+    </div>
+
+    <!-- Embedded JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const signInPage = document.getElementById('signInPage');
+            const marksPage = document.getElementById('marksPage');
+            const signInForm = document.getElementById('signInForm');
+            const marksForm = document.getElementById('marksForm');
+            const studentNameSpan = document.getElementById('studentName');
+            const signOutButton = document.getElementById('signOutButton');
+
+            // Check if user is already signed in (using session storage for simplicity of this example)
+            function checkSignIn() {
+                const student = JSON.parse(sessionStorage.getItem('currentStudent'));
+                if (student) {
+                    studentNameSpan.textContent = student.name;
+                    signInPage.style.display = 'none';
+                    marksPage.style.display = 'block';
+                } else {
+                    signInPage.style.display = 'block';
+                    marksPage.style.display = 'none';
+                }
+            }
+
+            // Handle sign in
+            signInForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('name').value;
+                const rollNumber = document.getElementById('rollNumber').value;
+                const student = { name, rollNumber };
+                sessionStorage.setItem('currentStudent', JSON.stringify(student));
+                checkSignIn();
+            });
+
+            // Handle marks submission
+            marksForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const student = JSON.parse(sessionStorage.getItem('currentStudent'));
+                const marks = {
+                    tamil: document.getElementById('tamil').value,
+                    english: document.getElementById('english').value,
+                    maths: document.getElementById('maths').value,
+                    physics: document.getElementById('physics').value,
+                    chemistry: document.getElementById('chemistry').value,
+                    computer: document.getElementById('computer').value
+                };
+
+                // Store marks data in local storage
+                // Key format: marks_rollNumber
+                localStorage.setItem(`marks_${student.rollNumber}`, JSON.stringify(marks));
+                alert('Marks submitted successfully! Check your browser\'s local storage for the data.');
+                marksForm.reset();
+            });
+
+            // Handle sign out
+            signOutButton.addEventListener('click', () => {
+                sessionStorage.removeItem('currentStudent');
+                checkSignIn();
+                document.getElementById('name').value = '';
+                document.getElementById('rollNumber').value = '';
+            });
+
+            checkSignIn(); // Initial check on page load
+        });
+    </script>
+</body>
+</html>
